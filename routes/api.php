@@ -34,6 +34,8 @@ Route::post("/vendor/create", [\App\Http\Controllers\VendorController::class, "s
 Route::post("/vendor/{vendor}/update", [\App\Http\Controllers\VendorController::class, "update"])->name("vendor.update");
 Route::post("/vendor/{vendor}/delete", [\App\Http\Controllers\VendorController::class, "destroy"])->name("vendor.delete");
 
+Route::get("/couriers", [\App\Http\Controllers\Courier\CourierController::class, "getCouriers"])->name("couriers.get");
+
 // Get order items for a specific vendor
 Route::get("/vendors/{vendor}/order-items", [\App\Http\Controllers\VendorController::class, "getOrderItems"])->name("vendors.order-items.get");
 
@@ -74,7 +76,7 @@ Route::get("/shipment/{shipment}/activity", [ActivityController::class, "get"])-
 Route::post("payment/{vendor}/vendor", function(Request $request, Vendor $vendor) {
     $amount = $request->amount;
     $date = $request->date;
-    
+
     $vendor->items()->create([
         "payment" => $amount,
         "item_name" => "Payment",

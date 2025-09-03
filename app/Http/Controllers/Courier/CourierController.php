@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Courier;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CourierRequest;
 use App\Http\Resources\CitiesResource;
 use App\Models\Courier;
 use App\Models\Shipment;
@@ -24,7 +25,7 @@ class CourierController extends Controller
             return CitiesResource::collection($response);
         }
     }
-    public function createOrder(Request $request, Courier $courier) {
+    public function createOrder(CourierRequest $request, Courier $courier) {
 
         $service = $courier->courier_service;
 
@@ -41,9 +42,11 @@ class CourierController extends Controller
             "special_instructions" => $request->special_instructions,
         ];
 
-        $response = resolve($service)->createOrder($data);
+        if($service != "personal")  {
+            $response = resolve($service)->createOrder($data);
+        }
 
-        $shipment = Shipment::create([
+        $payload = [
             "vendor_id" => $request->vendor_id,
             "platform_id" => $request->platform_id,
             "consignee_name" => $request->consignee_name,
@@ -63,7 +66,13 @@ class CourierController extends Controller
             "courier_id" => $courier->id,
             "order_id" => $request->order_id,
             "status" => "Pickup Request not Send"
-        ]);
+        ];
+
+        if($service != "personal") {
+            $shipment = Shipment::create($payload);
+        } else {
+            $shipment = Shipment::createQuietly($payload);
+        }
 
 
 
@@ -77,18 +86,26 @@ class CourierController extends Controller
 
         if(count($items) > 0) {
             foreach ($items as $item) {
-                $shipment->items()->create([
+                $itemData = [
                     "vendor_id" => $item["vendor_id"],
                     "item_name" => $item['item_name'] ?? null,
                     "purchase_cost" => $item['purchase_cost'] ?? 0,
                     "item_price" => $item['item_price'] ?? 0,
                     "material_id" => $item['material_id'] ?? null,
                     "advance_payment" => $item['advance_payment'] ?? 0
-                ]);
+                ];
+
+                // If item_date is provided, use it for created_at
+                if (!empty($item['item_date'])) {
+                    $itemData['created_at'] = $item['item_date'];
+                    $itemData['updated_at'] = $item['item_date'];
+                }
+
+                $shipment->items()->create($itemData);
             }
         }
 
-        return response()->json($response);
+        return response()->json("shipment created successfully");
     }
     public function cancelOrder(Request $request, Courier $courier) {
         $service = $courier->courier_service;
@@ -253,6 +270,30 @@ class CourierController extends Controller
             return response()->json([
                 'status' => 'error',
                 'message' => 'Failed to fetch shipper advice: ' . $e->getMessage(),
+                'data' => []
+            ], 500);
+        }
+    }
+
+    /** GET /api/couriers - Get all courier services */
+    public function getCouriers()
+    {
+        try {
+            $couriers = \App\Models\Courier::all();
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $couriers
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Error fetching couriers', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to fetch courier services: ' . $e->getMessage(),
                 'data' => []
             ], 500);
         }

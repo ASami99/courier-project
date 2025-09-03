@@ -2,8 +2,11 @@
 
 namespace App\Classes\CourierServices;
 use App\Interfaces\Courier;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Http;
+use Validator;
 
 
 class LeopardCourier implements Courier
@@ -27,8 +30,9 @@ class LeopardCourier implements Courier
 
         return $response->json();
     }
-    public function createOrder(array $data): array {
+    public function createOrder(array $data): array|JsonResponse {
         $endpoint = "{$this->endpoint}/bookPacket/format/json";
+
 
         $response = Http::post($endpoint, [
             "api_key" => $this->secretKey,
@@ -48,6 +52,7 @@ class LeopardCourier implements Courier
             "consignment_address" => $data["consignee_address"],
             "special_instructions" => $data["special_instructions"],
         ]);
+
 
         return $response->json();
     }
@@ -97,7 +102,7 @@ class LeopardCourier implements Courier
 
     public function getShipperAdvice(array $filters = []): array {
         $endpoint = "{$this->endpoint}/shipperAdviceList/format/json/";
-        
+
         $payload = [
             "api_key" => $this->secretKey,
             "api_password" => $this->password,
@@ -120,7 +125,7 @@ class LeopardCourier implements Courier
         }
 
         $json = $response->json();
-        
+
         return [
             'status' => $json['status'] ?? 'success',
             'message' => $json['error'] ?? null,

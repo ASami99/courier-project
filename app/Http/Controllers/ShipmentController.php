@@ -193,13 +193,6 @@ class ShipmentController extends Controller
      */
     public function updateStatus(Request $request) {
         try {
-            // Optional: Add webhook signature verification here for security
-            // if (config('app.webhook_secret')) {
-            //     $signature = $request->header('X-Webhook-Signature');
-            //     if (!$this->verifyWebhookSignature($request, $signature)) {
-            //         return response()->json(['error' => 'Invalid webhook signature'], 401);
-            //     }
-            // }
 
             // Validate the incoming webhook data
             $request->validate([
