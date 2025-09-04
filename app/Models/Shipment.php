@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Jobs\CreatePersonalAirwayBill;
 use App\Models\Payment;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
@@ -41,7 +42,13 @@ class Shipment extends Model
         });
 
         static::created(function($shipment) {
-            $charges = resolve("leopard")->getCharges($shipment->tracking_number);
+            $courier_service = $shipment->courier->courier_service;
+
+            CreatePersonalAirwayBill::dispatch($shipment);
+
+            if($courier_service === "personal") return;
+
+            $charges = resolve($courier_service)->getCharges($shipment->tracking_number);
             foreach($charges["data"] as $charge) {
                 $shipment->shippingCharges()->create([
                     "shipment_id" => $shipment->id,
@@ -53,9 +60,15 @@ class Shipment extends Model
                 "shipment_id" => $shipment->id,
             ]);
         });
-        
+
         static::updated(function($shipment) {
-            $charges = resolve("leopard")->getCharges($shipment->tracking_number);
+
+            $courier_service = $shipment->courier->courier_service;
+
+            CreatePersonalAirwayBill::dispatch($shipment);
+            if($courier_service === "personal") return;
+
+            $charges = resolve($courier_service)->getCharges($shipment->tracking_number);
             foreach($charges["data"] as $charge) {
                 $shipment->shippingCharges()->create([
                     "shipment_id" => $shipment->id,

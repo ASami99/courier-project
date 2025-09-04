@@ -534,7 +534,7 @@ watch(items, (newItems) => {
                         @update:modelValue="shipmentForm.order_id = $event"
                         label="Order ID"
                         type="text"
-                        :length="4"
+                        :length="selectedCourier == 'personal' ? 6 : 4"
                         name="order_id"
                         placeholder="Order ID *"
                         :error="hasError('order_id')"
@@ -543,7 +543,7 @@ watch(items, (newItems) => {
 
 
                     <DropdownMenu
-                        v-if="!isCourierId2"
+                        v-if="selectedCourier != 'personal'"
                         label="Division *"
                         name="division"
                         :length="4"
@@ -562,9 +562,9 @@ watch(items, (newItems) => {
                     <DropdownMenu
                         label="Shipment Type *"
                         name="shipment_type"
-                        :length="4"
+                        :length="selectedCourier == 'personal' ? 6 : 4"
                         nonvalueitem="Select Shipment Type"
-                        :items="shipment_types[division]"
+                        :items="selectedCourier == 'personal' ? [[ 'Leopard Franchise', 'Leopard Franchise' ], [ 'TCS Franchise', 'TCS Franchise' ], [ 'Personal Rider', 'Personal Rider' ]] : shipment_types[division]"
                         selected="OVERNIGHT"
                         value-key="0"
                         item-key="1"

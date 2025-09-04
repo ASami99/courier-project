@@ -10,6 +10,7 @@ use App\Models\Charge;
 use App\Models\Payment;
 use App\Models\Shipment;
 use App\TwoUpSlipSheet;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -20,6 +21,14 @@ use App\Models\Vendor;
 Route::get("/cities", function() {
     $courier = resolve("leopard")->getCities();
     dd($courier);
+});
+
+Route::get("/pdf", function() {
+    $pdf = Pdf::loadView('pdf.airwaybills.personal.airwaybill');
+$pdf->setOptions(['isRemoteEnabled' => true]);
+    $pdf->setPaper('A4', 'portrait');
+    return $pdf->stream();
+
 });
 
 

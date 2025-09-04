@@ -68,13 +68,7 @@ class CourierController extends Controller
             "status" => "Pickup Request not Send"
         ];
 
-        if($service != "personal") {
-            $shipment = Shipment::create($payload);
-        } else {
-            $shipment = Shipment::createQuietly($payload);
-        }
-
-
+        $shipment = Shipment::create($payload);
 
         $items = collect($request->items ?? [])
                     ->filter(function ($item) {
